@@ -1,7 +1,7 @@
 {
   "name": "suredoc",
-  "displayName": "SureDoc",
-  "description": "Documentation always at hand.",
+  "displayName": "suredoc",
+  "description": "LEAVE BLANK",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.108.1"
