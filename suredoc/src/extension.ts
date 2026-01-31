@@ -20,7 +20,21 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	context.subscriptions.push(disposable);
+
+	vscode.languages.registerHoverProvider('python', {
+		provideHover(document, position, token) {
+
+			const range = document.getWordRangeAtPosition(position);
+			const word = document.getText(range);
+
+			console.log(word);
+
+			return new vscode.Hover('hello world');
+
+		}
+	});
+
 }
 
 // This method is called when your extension is deactivated
-export function deactivate() {}
+export function deactivate() { }
