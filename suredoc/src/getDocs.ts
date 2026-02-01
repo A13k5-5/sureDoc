@@ -1,41 +1,39 @@
 import * as cheerio from 'cheerio';
+import { constructUrl } from './urlConstructor';
 
 export async function getDocs(modulePath: string): Promise<string> {
-    const parts = modulePath.split(".");
 
-    if (parts[0] === "mediapipe") {
-        try {
-            const baseUrl = "https://developers.google.com/mediapipe/api/solutions/python/mp";
-            const altUrl = `${baseUrl}/${parts.slice(1).join("/")}`;
+    try {
+        const altUrl: string = constructUrl(modulePath);
 
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 10000);
+        // timeout of 10 seconds
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-            const response = await fetch(altUrl, {
-                signal: controller.signal
-            });
+        const response = await fetch(altUrl, {
+            signal: controller.signal
+        });
 
-            clearTimeout(timeoutId);
+        clearTimeout(timeoutId);
 
-            if (response.ok) {
-                const html = await response.text();
-                const $ = cheerio.load(html);
+        if (response.ok) {
+            const html = await response.text();
+            const $ = cheerio.load(html);
 
-                // Remove unwanted elements
-                $('script, style, nav, footer, .devsite-navigation').remove();
+            // Remove unwanted elements
+            $('script, style, nav, footer, .devsite-navigation').remove();
 
-                // Find the main content
-                const content = $('[role="main"]').first() || $('article').first() || $('main').first();
+            // Find the main content
+            const content = $('[role="main"]').first() || $('article').first() || $('main').first();
 
-                if (content.length > 0) {
-                    const text = content.text();
-                    // Remove excessive newlines and trim
-                    return text.replace(/\n{3,}/g, "\n\n").trim();
-                }
-            }
-        } catch (e) {
-            return `Error fetching documentation: ${e instanceof Error ? e.message : String(e)}`;
+            // if (content.length > 0) {
+            const text = content.text();
+            // Remove excessive newlines and trim
+            return text.replace(/\n{3,}/g, "\n\n").trim();
+            // }
         }
+    } catch (e) {
+        return `Error fetching documentation: ${e instanceof Error ? e.message : String(e)}`;
     }
 
     return `Documentation not found for: ${modulePath}`;

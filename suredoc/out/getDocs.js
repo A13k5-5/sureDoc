@@ -35,35 +35,33 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getDocs = getDocs;
 const cheerio = __importStar(require("cheerio"));
+const urlConstructor_1 = require("./urlConstructor");
 async function getDocs(modulePath) {
-    const parts = modulePath.split(".");
-    if (parts[0] === "mediapipe") {
-        try {
-            const baseUrl = "https://developers.google.com/mediapipe/api/solutions/python/mp";
-            const altUrl = `${baseUrl}/${parts.slice(1).join("/")}`;
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 10000);
-            const response = await fetch(altUrl, {
-                signal: controller.signal
-            });
-            clearTimeout(timeoutId);
-            if (response.ok) {
-                const html = await response.text();
-                const $ = cheerio.load(html);
-                // Remove unwanted elements
-                $('script, style, nav, footer, .devsite-navigation').remove();
-                // Find the main content
-                const content = $('[role="main"]').first() || $('article').first() || $('main').first();
-                if (content.length > 0) {
-                    const text = content.text();
-                    // Remove excessive newlines and trim
-                    return text.replace(/\n{3,}/g, "\n\n").trim();
-                }
-            }
+    try {
+        const altUrl = (0, urlConstructor_1.constructUrl)(modulePath);
+        // timeout of 10 seconds
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const response = await fetch(altUrl, {
+            signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (response.ok) {
+            const html = await response.text();
+            const $ = cheerio.load(html);
+            // Remove unwanted elements
+            $('script, style, nav, footer, .devsite-navigation').remove();
+            // Find the main content
+            const content = $('[role="main"]').first() || $('article').first() || $('main').first();
+            // if (content.length > 0) {
+            const text = content.text();
+            // Remove excessive newlines and trim
+            return text.replace(/\n{3,}/g, "\n\n").trim();
+            // }
         }
-        catch (e) {
-            return `Error fetching documentation: ${e instanceof Error ? e.message : String(e)}`;
-        }
+    }
+    catch (e) {
+        return `Error fetching documentation: ${e instanceof Error ? e.message : String(e)}`;
     }
     return `Documentation not found for: ${modulePath}`;
 }

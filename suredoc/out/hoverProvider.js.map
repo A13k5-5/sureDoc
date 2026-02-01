@@ -1,1 +1,1 @@
-{"version":3,"file":"hoverProvider.js","sourceRoot":"","sources":["../src/hoverProvider.ts"],"names":[],"mappings":";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAAA,+CAAiC;AAEjC,MAAa,aAAa;IACtB,YAAY,CAAC,QAA6B,EAAE,QAAyB,EAAE,KAA+B;QAClG,OAAO,IAAI,MAAM,CAAC,KAAK,CAAC,aAAa,CAAC,CAAC;IAC3C,CAAC;CAEJ;AALD,sCAKC"}
+{"version":3,"file":"hoverProvider.js","sourceRoot":"","sources":["../src/hoverProvider.ts"],"names":[],"mappings":""}
