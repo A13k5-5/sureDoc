@@ -54,9 +54,16 @@ async function activate(context) {
     context.subscriptions.push(disposable);
     vscode.languages.registerHoverProvider('python', {
         async provideHover(document, position, token) {
-            const range = document.getWordRangeAtPosition(position, /[\w.]+/);
-            const word = document.getText(range);
-            const docs = await (0, getDocs_1.getDocs)(word);
+            const hoveredWordWante = document.getWordRangeAtPosition(position);
+            const hoveredWord = document.getText(hoveredWordWante);
+            // range of the whole bit, i.e. 'mediapipe.tasks.vision'
+            const rangeWholeBit = document.getWordRangeAtPosition(position, /[\w.]+/);
+            const wholeBit = document.getText(rangeWholeBit);
+            // get the part before the hovered over bit as well
+            const relativePos = document.offsetAt(position) - document.offsetAt(rangeWholeBit.start);
+            const nextDot = wholeBit.indexOf('.', relativePos);
+            const modulePath = wholeBit.substring(0, nextDot === -1 ? wholeBit.length : nextDot);
+            const docs = await (0, getDocs_1.getDocs)(modulePath);
             return new vscode.Hover(docs);
         }
     });

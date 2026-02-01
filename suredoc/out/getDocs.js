@@ -50,12 +50,13 @@ async function getDocs(modulePath) {
             if (response.ok) {
                 const html = await response.text();
                 const $ = cheerio.load(html);
-                const content = $('article').first().length > 0
-                    ? $('article').first()
-                    : $('main').first();
+                // Remove unwanted elements
+                $('script, style, nav, footer, .devsite-navigation').remove();
+                // Find the main content
+                const content = $('[role="main"]').first() || $('article').first() || $('main').first();
                 if (content.length > 0) {
                     const text = content.text();
-                    // Remove excessive newlines (3 or more) and replace with double newline
+                    // Remove excessive newlines and trim
                     return text.replace(/\n{3,}/g, "\n\n").trim();
                 }
             }

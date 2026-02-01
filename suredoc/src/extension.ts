@@ -23,10 +23,19 @@ export async function activate(context: vscode.ExtensionContext) {
 	vscode.languages.registerHoverProvider('python', {
 		async provideHover(document, position, token) {
 
-			const range = document.getWordRangeAtPosition(position, /[\w.]+/);
-			const word = document.getText(range);
+			const hoveredWordWante = document.getWordRangeAtPosition(position);
+			const hoveredWord = document.getText(hoveredWordWante);
 
-			const docs = await getDocs(word);
+			// range of the whole bit, i.e. 'mediapipe.tasks.vision'
+			const rangeWholeBit = document.getWordRangeAtPosition(position, /[\w.]+/);
+			const wholeBit = document.getText(rangeWholeBit);
+
+			// get the part before the hovered over bit as well
+			const relativePos = document.offsetAt(position) - document.offsetAt(rangeWholeBit!.start);
+			const nextDot = wholeBit.indexOf('.', relativePos);
+			const modulePath = wholeBit.substring(0, nextDot === -1 ? wholeBit.length : nextDot);
+
+			const docs = await getDocs(modulePath);
 
 			return new vscode.Hover(docs);
 
