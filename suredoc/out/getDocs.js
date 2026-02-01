@@ -32,24 +32,23 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getDocs = getDocs;
 const cheerio = __importStar(require("cheerio"));
-const sync_fetch_1 = __importDefault(require("sync-fetch"));
-function getDocs(modulePath) {
+async function getDocs(modulePath) {
     const parts = modulePath.split(".");
     if (parts[0] === "mediapipe") {
         try {
             const baseUrl = "https://developers.google.com/mediapipe/api/solutions/python/mp";
             const altUrl = `${baseUrl}/${parts.slice(1).join("/")}`;
-            const response = (0, sync_fetch_1.default)(altUrl, {
-                timeout: 10000 // 10 second timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            const response = await fetch(altUrl, {
+                signal: controller.signal
             });
+            clearTimeout(timeoutId);
             if (response.ok) {
-                const html = response.text();
+                const html = await response.text();
                 const $ = cheerio.load(html);
                 const content = $('article').first().length > 0
                     ? $('article').first()

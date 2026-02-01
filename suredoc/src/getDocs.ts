@@ -1,7 +1,6 @@
 import * as cheerio from 'cheerio';
-import syncFetch from 'sync-fetch';
 
-export function getDocs(modulePath: string): string {
+export async function getDocs(modulePath: string): Promise<string> {
     const parts = modulePath.split(".");
 
     if (parts[0] === "mediapipe") {
@@ -9,12 +8,17 @@ export function getDocs(modulePath: string): string {
             const baseUrl = "https://developers.google.com/mediapipe/api/solutions/python/mp";
             const altUrl = `${baseUrl}/${parts.slice(1).join("/")}`;
 
-            const response = syncFetch(altUrl, {
-                timeout: 10000 // 10 second timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+            const response = await fetch(altUrl, {
+                signal: controller.signal
             });
 
+            clearTimeout(timeoutId);
+
             if (response.ok) {
-                const html = response.text();
+                const html = await response.text();
                 const $ = cheerio.load(html);
 
                 const content = $('article').first().length > 0

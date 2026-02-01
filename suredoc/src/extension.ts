@@ -21,12 +21,12 @@ export async function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(disposable);
 
 	vscode.languages.registerHoverProvider('python', {
-		provideHover(document, position, token) {
+		async provideHover(document, position, token) {
 
-			const range = document.getWordRangeAtPosition(position);
+			const range = document.getWordRangeAtPosition(position, /[\w.]+/);
 			const word = document.getText(range);
 
-			const docs = getDocs(word);
+			const docs = await getDocs(word);
 
 			return new vscode.Hover(docs);
 

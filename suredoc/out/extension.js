@@ -53,10 +53,10 @@ async function activate(context) {
     });
     context.subscriptions.push(disposable);
     vscode.languages.registerHoverProvider('python', {
-        provideHover(document, position, token) {
-            const range = document.getWordRangeAtPosition(position);
+        async provideHover(document, position, token) {
+            const range = document.getWordRangeAtPosition(position, /[\w.]+/);
             const word = document.getText(range);
-            const docs = (0, getDocs_1.getDocs)(word);
+            const docs = await (0, getDocs_1.getDocs)(word);
             return new vscode.Hover(docs);
         }
     });
