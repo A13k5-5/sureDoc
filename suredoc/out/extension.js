@@ -68,7 +68,6 @@ async function activate(context) {
             const url = (0, urlConstructor_1.constructUrl)(modulePath);
             const markdown = new vscode.MarkdownString(`[View full documentation of ${hoveredWord}](${url}) \n\n`);
             markdown.appendMarkdown(docs);
-            markdown.isTrusted = true;
             return new vscode.Hover(markdown);
         }
     });

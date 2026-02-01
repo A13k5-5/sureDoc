@@ -79,7 +79,7 @@ export async function getDocs(modulePath: string): Promise<string> {
             // Remove unwanted elements
             $('script, style, nav, footer, button, [role="navigation"], [role="banner"], .devsite-navigation, .devsite-banner, header').remove();
             // Find the main content
-            const content = $('[role="main"]').first() || $('article').first() || $('main').first();
+            const content = $;
 
             if (content.length > 0) {
                 let text = content.text();
