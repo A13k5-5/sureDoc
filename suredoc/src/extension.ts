@@ -41,7 +41,6 @@ export async function activate(context: vscode.ExtensionContext) {
 
 			const markdown = new vscode.MarkdownString(`[View full documentation of ${hoveredWord}](${url}) \n\n`);
 			markdown.appendMarkdown(docs);
-			markdown.isTrusted = true;
 
 			return new vscode.Hover(markdown);
 
