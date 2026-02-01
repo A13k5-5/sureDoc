@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getDocs } from './getDocs';
+import { constructUrl } from './urlConstructor';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -23,8 +24,8 @@ export async function activate(context: vscode.ExtensionContext) {
 	vscode.languages.registerHoverProvider('python', {
 		async provideHover(document, position, token) {
 
-			const hoveredWordWante = document.getWordRangeAtPosition(position);
-			const hoveredWord = document.getText(hoveredWordWante);
+			const hoveredWordRange = document.getWordRangeAtPosition(position);
+			const hoveredWord = document.getText(hoveredWordRange);
 
 			// range of the whole bit, i.e. 'mediapipe.tasks.vision'
 			const rangeWholeBit = document.getWordRangeAtPosition(position, /[\w.]+/);
@@ -36,8 +37,13 @@ export async function activate(context: vscode.ExtensionContext) {
 			const modulePath = wholeBit.substring(0, nextDot === -1 ? wholeBit.length : nextDot);
 
 			const docs = await getDocs(modulePath);
+			const url = constructUrl(modulePath);
 
-			return new vscode.Hover(docs);
+			const markdown = new vscode.MarkdownString(`[View full documentation of ${hoveredWord}](${url}) \n\n`);
+			markdown.appendMarkdown(docs);
+			markdown.isTrusted = true;
+
+			return new vscode.Hover(markdown);
 
 		}
 	});
